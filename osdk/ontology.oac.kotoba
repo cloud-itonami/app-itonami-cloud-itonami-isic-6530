@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-isic-6530
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.pensionfundingisic6530.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-isic-6530")
+  (:iri-base "https://itonami.cloud/ns/pension-funding-isic-6530#")
+
+  (class :pension-funding-isic-6530/PensionMember
+    (:extends [:kotoba/Resource])
+    (:implements [:pension-funding-isic-6530/DomainGovernedArtifact])
+    (:primary-key :pension-funding-isic-6530/entityId)
+    (:required [:pension-funding-isic-6530/entityId :pension-funding-isic-6530/memberName :pension-funding-isic-6530/enrollmentDate :pension-funding-isic-6530/contributionStatus :pension-funding-isic-6530/totalContributions :pension-funding-isic-6530/isVerified])
+    (:invariant "A member must have a verified identity before any benefit accrual or disbursement can be initiated.")
+    (:meaning "governor"))
+
+  (class :pension-funding-isic-6530/BenefitAccrual
+    (:extends [:kotoba/Resource])
+    (:implements [:pension-funding-isic-6530/DomainGovernedArtifact])
+    (:primary-key :pension-funding-isic-6530/entityId)
+    (:required [:pension-funding-isic-6530/entityId :pension-funding-isic-6530/accrualPeriod :pension-funding-isic-6530/accruedAmount :pension-funding-isic-6530/accrualDate :pension-funding-isic-6530/isLocked])
+    (:invariant "Benefit accrual amounts must never exceed the total contributions recorded for the member.")
+    (:meaning "kernel"))
+
+  (class :pension-funding-isic-6530/DisbursementPayment
+    (:extends [:kotoba/Resource])
+    (:implements [:pension-funding-isic-6530/DomainGovernedArtifact])
+    (:primary-key :pension-funding-isic-6530/entityId)
+    (:required [:pension-funding-isic-6530/entityId :pension-funding-isic-6530/paymentAmount :pension-funding-isic-6530/paymentDate :pension-funding-isic-6530/paymentMethod :pension-funding-isic-6530/isCompleted])
+    (:invariant "No disbursement payment may be issued unless a valid, non-expired proof-of-life record exists for the member.")
+    (:meaning "policy"))
+
+  (class :pension-funding-isic-6530/ProofOfLifeRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:pension-funding-isic-6530/DomainGovernedArtifact])
+    (:primary-key :pension-funding-isic-6530/entityId)
+    (:required [:pension-funding-isic-6530/entityId :pension-funding-isic-6530/verificationDate :pension-funding-isic-6530/verificationMethod :pension-funding-isic-6530/isVerified :pension-funding-isic-6530/expiryDate])
+    (:invariant "Contribution schedule end dates must be after start dates and frequency must be a recognized enum value.")
+    (:meaning "kernel"))
+
+  (class :pension-funding-isic-6530/PensionFund
+    (:extends [:kotoba/Resource])
+    (:implements [:pension-funding-isic-6530/DomainGovernedArtifact])
+    (:primary-key :pension-funding-isic-6530/entityId)
+    (:required [:pension-funding-isic-6530/entityId :pension-funding-isic-6530/fundName :pension-funding-isic-6530/licenseNumber :pension-funding-isic-6530/totalReserve :pension-funding-isic-6530/isActive :pension-funding-isic-6530/foundedDate])
+    (:invariant "Total disbursement payments in any period must not exceed the fund's available reserve balance.")
+    (:meaning "governor"))
+
+  (class :pension-funding-isic-6530/ContributionSchedule
+    (:extends [:kotoba/Resource])
+    (:implements [:pension-funding-isic-6530/DomainGovernedArtifact])
+    (:primary-key :pension-funding-isic-6530/entityId)
+    (:required [:pension-funding-isic-6530/entityId :pension-funding-isic-6530/contributionAmount :pension-funding-isic-6530/frequency :pension-funding-isic-6530/startDate :pension-funding-isic-6530/endDate])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A defined schedule specifying contribution amounts and frequencies for a member."))
+
+  (relation :pension-funding-isic-6530/memberEnrolledInFund
+    (:from :pension-funding-isic-6530/PensionMember)
+    (:to :pension-funding-isic-6530/PensionFund)
+    (:foreign-key :pension-funding-isic-6530/entityId))
+
+  (relation :pension-funding-isic-6530/accrualForMember
+    (:from :pension-funding-isic-6530/BenefitAccrual)
+    (:to :pension-funding-isic-6530/PensionMember)
+    (:foreign-key :pension-funding-isic-6530/entityId))
+
+  (relation :pension-funding-isic-6530/paymentForAccrual
+    (:from :pension-funding-isic-6530/DisbursementPayment)
+    (:to :pension-funding-isic-6530/BenefitAccrual)
+    (:foreign-key :pension-funding-isic-6530/entityId))
+
+  (relation :pension-funding-isic-6530/proofOfLifeForMember
+    (:from :pension-funding-isic-6530/ProofOfLifeRecord)
+    (:to :pension-funding-isic-6530/PensionMember)
+    (:foreign-key :pension-funding-isic-6530/entityId))
+
+  (relation :pension-funding-isic-6530/scheduleForMember
+    (:from :pension-funding-isic-6530/ContributionSchedule)
+    (:to :pension-funding-isic-6530/PensionMember)
+    (:foreign-key :pension-funding-isic-6530/entityId))
+
+  (action :pension-funding-isic-6530/enroll-pension-member
+    (:target :pension-funding-isic-6530/PensionMember)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Enroll a new member into the pension fund with initial contribution status and identity verification flag."))
+
+  (action :pension-funding-isic-6530/compute-benefit-accrual
+    (:target :pension-funding-isic-6530/BenefitAccrual)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Calculate and record the pension benefit accrual for a member based on contributions and schedule."))
+
+  (action :pension-funding-isic-6530/issue-disbursement-payment
+    (:target :pension-funding-isic-6530/DisbursementPayment)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Initiate a pension benefit payment to a member, gated by proof-of-life verification."))
+
+  (action :pension-funding-isic-6530/verify-proof-of-life
+    (:target :pension-funding-isic-6530/ProofOfLifeRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Record a proof-of-life verification for a member to maintain payout eligibility."))
+
+  (action :pension-funding-isic-6530/suspend-member-contribution
+    (:target :pension-funding-isic-6530/PensionMember)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Suspend active contribution status for a member pending investigation or administrative action."))
+
+)
