@@ -1,6 +1,6 @@
-export { BenefitAccrual } from './objects/BenefitAccrual.js';
-export { ContributionSchedule } from './objects/ContributionSchedule.js';
-export { DisbursementPayment } from './objects/DisbursementPayment.js';
-export { PensionFund } from './objects/PensionFund.js';
-export { PensionMember } from './objects/PensionMember.js';
-export { ProofOfLifeRecord } from './objects/ProofOfLifeRecord.js';
+export { RepositoryAnchor } from './objects/RepositoryAnchor.js';
+export { Isic6530ConceptNode } from './objects/Isic6530ConceptNode.js';
+export { Isic6530CrosswalkEdge } from './objects/Isic6530CrosswalkEdge.js';
+export { Isic6530Receipt } from './objects/Isic6530Receipt.js';
+export { Isic6530SchemeEntry } from './objects/Isic6530SchemeEntry.js';
+export { BunruiTaikeiScheme } from './objects/BunruiTaikeiScheme.js';
